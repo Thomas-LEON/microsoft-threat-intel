@@ -2,269 +2,122 @@
 **Report Date:** 2026-12-10
 **Coverage Period:** 2026-12-03 → 2026-12-10
 
-**Weekly Threat Score:** 89/100
-*(Auditable Metrics - Threat Capability: 9/10 | Event Frequency: 9/10 | Business Impact: 9/10)*
-
-## Incident Title: Active Exploitation of Microsoft Exchange Server Zero-Day (CVE-2026-145693) — Early December 2026
-
-**Incident Metadata:**
-- **Primary Category:** EXCHANGE
-- **Timeline:** Event: Early December 2026 | Disclosed: December 07, 2026
-- **Impacted Products:** Microsoft Exchange Server (On-Premises, Subscription Edition / SE), Outlook Web Access (OWA)
-- **Impacted Country:** Global
-- **List of Companies Impacted:** On-premises Microsoft Exchange enterprise deployment targets worldwide
-
-Microsoft has disclosed active, zero-day exploitation targeting Outlook Web Access (OWA) on on-premises Microsoft Exchange Servers under CVE-2026-145693 on December 07, 2026.¹
-
-**Overview**
-Threat actors are actively weaponizing a previously unknown vulnerability in on-premises Microsoft Exchange Server instances, including Exchange Server Subscription Edition (SE). Disclosed by Microsoft and added to the U.S. Cybersecurity and Infrastructure Security Agency (CISA) Known Exploited Vulnerabilities (KEV) catalog, this flaw allows unauthenticated remote attackers to execute arbitrary JavaScript within the webmail sessions of victim users.¹ ² Driven by malicious emails opened via Outlook Web Access (OWA), attackers can hijack victim sessions, exfiltrate sensitive messages, and send unauthorized communications from targeted enterprise mailboxes without requiring direct credential theft.² ³
-
-**Technical Details**
-- **OWA Input Sanitization Flaw:** CVE-2026-145693 (CVSS 9.3) is an cross-site scripting (XSS) and session spoofing flaw located within the body rendering and sanitization engine of Outlook Web Access (OWA).¹
-- **Session Hijacking Vector:** When a user opens a specially crafted HTML email in OWA, the malicious payload bypasses OWA's content filters and executes within the context of the user's active session web application context.³
-- **Automated Mailbox Exploitation:** The injected client-side script retrieves the victim's session tokens and anti-forgery headers (such as `msExchEcpCanary`), enabling background REST/EWS API calls to read, steal, or distribute messages autonomously without alerting the user.³
-
-**Impact and Consequences**
-- **Session Compromise & Mailbox Exposure:** Complete unauthorized takeover of active webmail sessions, granting attackers read/write access to emails, calendars, and enterprise address books.³
-- **On-Premises Infrastructure Risk:** Highly critical for government, defense, and strictly regulated industries remaining on-premises with Exchange Server SE or legacy configurations.¹
-- **Immediate Exploitation in the Wild:** CISA's KEV addition confirms active threat actor exploitation prior to the availability of an official security update.²
-
-**Recommended Actions**
-To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Enforce strict administrative policy limiting access to Outlook Web Access (OWA) to trusted IP ranges or corporate VPNs.
-- **II. Identity & Access Management (Containment):** Mandatory multi-factor authentication (MFA) enforcement and session cookie binding for all Exchange web applications.
-- **III. Infrastructure Intelligence (Detection):** Audit Exchange Server IIS W3C logs for anomalous HTTP requests to OWA resources containing embedded script tags or atypical user-agent behaviors.
-- **IV. Operational Resilience:** Prepare emergency patch deployment procedures as soon as Microsoft releases the out-of-band security patch for Exchange Server.
-- **V. Simulation & Testing:** Conduct web application scanning and simulated spear-phishing reviews against on-premises OWA endpoints.
-
-**Conclusion**
-CVE-2026-145693 highlights the persistent vulnerability surface presented by on-premises webmail endpoints. Until formal patches are applied, robust network access control and strict session monitoring remain vital to preventing unauthorized session hijacking.
-
-**Further Reading**
-- [Microsoft Exchange Security Advisory & CISA KEV Guidance](https://thehackernews.com/2026/12/cisa-warns-of-critical-microsoft.html)
-
-**Footnotes**
-¹ https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html
-² https://thehackernews.com/2026/12/cisa-warns-of-critical-microsoft.html
-³ https://www.darkreading.com/vulnerabilities-threats/attackers-critical-microsoft-exchange-zero-day
+**Weekly Threat Score:** 93/100
+*(Auditable Metrics - Threat Capability: 9/10 | Event Frequency: 10/10 | Business Impact: 9/10)*
 
 ---
 
-## Incident Title: Critical ASP.NET "NemesIIS" Flaw (CVE-2026-142748) Widely Exploited Hours After Disclosure — December 08, 2026
-
-**Incident Metadata:**
-- **Primary Category:** WINDOWS SERVER
-- **Timeline:** Event: December 08, 2026 | Disclosed: December 08, 2026
-- **Impacted Products:** Microsoft Internet Information Services (IIS), ASP.NET Framework (.NET Framework classic)
-- **Impacted Country:** Global
-- **List of Companies Impacted:** Global enterprise IIS deployments hosting classic ASP.NET applications
-
-Threat actors initiated automated, mass exploitation of a critical unauthenticated Remote Code Execution (RCE) flaw dubbed "NemesIIS" in Microsoft ASP.NET on IIS web servers on December 08, 2026.¹
-
-**Overview**
-On December 08, 2026, Microsoft patched CVE-2026-142748 (CVSS 9.8), a critical vulnerability in classic ASP.NET running on Internet Information Services (IIS). Within hours of public disclosure and technical write-up releases, global honeypots and security operations centers observed aggressive, automated internet-wide scanning and exploitation attempts.¹ ² Dubbed "NemesIIS," the flaw enables unauthenticated attackers to execute arbitrary system-level code on targeted IIS servers using a single, specially crafted HTTP request.¹ ³
-
-**Technical Details**
-- **Unauthenticated Single-Request RCE:** CVE-2026-142748 stems from insecure deserialization and parameter parsing within legacy ASP.NET request handlers integrated into IIS web server workers.²
-- **Zero-Interaction Trigger:** An attacker submits a custom HTTP payload containing malicious serialized state objects to an IIS server with ASP.NET enabled. The server processes the request prior to authentication checks.³
-- **SYSTEM-Level Privilege:** Exploitation grants execution within the context of the IIS worker process (`w3wp.exe`), which often operates under elevated service accounts or `NT AUTHORITY\SYSTEM` depending on application pool configuration.²
-
-**Impact and Consequences**
-- **Widespread Perimeter Compromise:** Affects thousands of public-facing enterprise application portals, including Remote Desktop Web Access (RD Web Access), Exchange OWA instances, and proprietary business applications.¹
-- **Fastest Time-to-Exploit On Record:** Mass exploitation occurred in under 24 hours from patch release, leaving organizations with a microscopic remediation window.²
-- **Full Server & Domain Takeover:** Remote command execution opens direct pathways for lateral movement, domain controller targeting, and enterprise-wide credential dumping.³
-
-**Recommended Actions**
-To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Emergency patching of the December 2026 Security Update across all Windows Server IIS host pools immediately.
-- **II. Identity & Access Management (Containment):** Restrict Application Pool identities (`w3wp.exe`) in IIS to minimum privileges using Virtual Accounts or Managed Service Accounts (gMSA).
-- **III. Infrastructure Intelligence (Detection):** Deploy Web Application Firewall (WAF) signature rules detecting anomalous serialized parameters in HTTP POST payloads targeting ASP.NET handlers.
-- **IV. Operational Resilience:** Disconnect non-essential external-facing IIS endpoints or isolate them behind strict network reverse proxies with inspection capabilities.
-- **V. Simulation & Testing:** Perform immediate vulnerability scans using CVE-2026-142748 detection signatures across all corporate external subnet ranges.
-
-**Conclusion**
-NemesIIS illustrates the extreme speed at which modern threat actors weaponize critical deserialization bugs in legacy enterprise frameworks. Rapid patching and strict network perimeter controls are critical for IIS defense.
-
-**Further Reading**
-- [CyberScoop: NemesIIS Flaw Triggers Internet-Wide Exploitation](https://cyberscoop.com/nemesiis-cve-2026-142748-microsoft-aspnet-vulnerability-exploited/)
-
-**Footnotes**
-¹ https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-draws.html
-² https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/
-³ https://www.securityweek.com/microsoft-nemesiis-vulnerability-exploited-within-hours-of-disclosure/
-
----
-
-## Incident Title: "IIS2Bleed" Flaw (CVE-2026-145705) Exposes ASP.NET Application Cryptographic Keys via HTTP.sys — December 08, 2026
-
-**Incident Metadata:**
-- **Primary Category:** WINDOWS SERVER
-- **Timeline:** Event: Early December 2026 | Disclosed: December 08, 2026
-- **Impacted Products:** Microsoft Windows HTTP.sys driver, Microsoft IIS, ASP.NET Framework
-- **Impacted Country:** Global
-- **List of Companies Impacted:** Web applications and corporate portals built on IIS and ASP.NET
-
-Security researchers revealed "IIS2Bleed" (CVE-2026-145705), a memory leak vulnerability in Microsoft's HTTP.sys kernel driver that exposes ASP.NET cryptographic keys to remote attackers, disclosed on December 08, 2026.¹
-
-**Overview**
-Disclosed alongside the December 2026 security updates, CVE-2026-145705 (dubbed "IIS2Bleed") is a severe vulnerability in `HTTP.sys`, the core Windows kernel driver that handles HTTP requests for IIS web servers.¹ Security researchers at HWG Sababa and Equixly demonstrated that an unauthenticated remote attacker can force `HTTP.sys` to leak uninitialized kernel/process memory back over the network.² This leaked memory contains sensitive runtime data, including ASP.NET MachineKeys and session state tokens, enabling full remote code execution under common configurations.1 ²
-
-**Technical Details**
-- **HTTP.sys Memory Disclosure:** CVE-2026-145705 exists due to improper buffer management in `HTTP.sys` when handling malformed range headers or HTTP request chunks.²
-- **Key Extraction Mechanism:** Attackers issue malformed HTTP requests to leak arbitrary memory chunks from the web server process space. Repeated requests reveal ASP.NET `MachineKey` values (`validationKey` and `decryptionKey`).¹
-- **Escalation to Unauthenticated RCE:** Armed with the server's `MachineKey`, an attacker can forge valid `ViewState` objects, session cookies, or ASP.NET state parameters, executing arbitrary commands via standard ASP.NET deserialization vectors.²
-
-**Impact and Consequences**
-- **Cryptographic Breakdown:** Complete compromise of ASP.NET application cryptography, bypassing authentication, viewstate validation, and encrypted forms tokens.¹
-- **Zero-Authentication Arbitrary Code Execution:** Allows unauthenticated attackers who can reach the web port to achieve full code execution on affected IIS servers.²
-- **Broad Application Exposure:** Affects any web server utilizing `HTTP.sys` and ASP.NET state management, including enterprise management applications and remote gateways.1
-
-**Recommended Actions**
-To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Apply Microsoft's December 2026 security patch for Windows Server and `HTTP.sys` immediately.
-- **II. Identity & Access Management (Containment):** Rotate all ASP.NET `MachineKey` configurations and application secrets across web farms following patch deployment.
-- **III. Infrastructure Intelligence (Detection):** Monitor web server memory access patterns and inspect inbound HTTP headers for malformed range or chunked transfer payloads.
-- **IV. Operational Resilience:** Disable legacy ASP.NET ViewState encryption fallback modes and mandate strict cryptographic signing validation.
-- **V. Simulation & Testing:** Validate web server resistance against memory disclosure payloads using authorized vulnerability scanning tools.
-
-**Conclusion**
-IIS2Bleed demonstrates how low-level kernel driver memory flaws can break high-level application framework security models. Organizations hosting web portals on Windows IIS must prioritize patching HTTP.sys driver components.
-
-**Further Reading**
-- [BleepingComputer: IIS2Bleed Flaw Allows Key Theft and RCE](https://www.bleepingcomputer.com/news/security/windows-iis2bleed-flaw-lets-hackers-steal-aspnet-keys-gain-rce/)
-
-**Footnotes**
-¹ https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html
-² https://www.bleepingcomputer.com/news/security/windows-iis2bleed-flaw-lets-hackers-steal-aspnet-keys-gain-rce/
-
----
-
-## Incident Title: Microsoft Patch Tuesday Fixes Record 1,329 Flaws and Zero-Days — December 08, 2026
+## Incident Title: Critical ASP.NET "NemesIIS" Vulnerability (CVE-2026-142748) Under Widespread Exploitation — December 08, 2026
 
 **Incident Metadata:**
 - **Primary Category:** CVE
 - **Timeline:** Event: December 08, 2026 | Disclosed: December 08, 2026
-- **Impacted Products:** Windows OS, Microsoft Office, SQL Server, SharePoint Server, Developer Tools (.NET/ASP.NET)
+- **Impacted Products:** ASP.NET Framework, Internet Information Services (IIS)
 - **Impacted Country:** Global
-- **List of Companies Impacted:** Global Microsoft enterprise ecosystem customers
+- **List of Companies Impacted:** Over 2,200 hosts identified globally
 
-Microsoft released its final security update of 2026 on December 08, 2026, resolving a record-breaking 1,329 vulnerabilities, including multiple actively exploited zero-days.¹
+The "NemesIIS" vulnerability (CVE-2026-142748) is a critical remote code execution (RCE) flaw in the ASP.NET framework that allows unauthenticated attackers to execute arbitrary code on IIS servers. Exploitation began within hours of the December Patch Tuesday disclosure, with threat actors actively scanning and compromising thousands of servers.
 
 **Overview**
-Microsoft closed out 2026 with an unprecedented Patch Tuesday update addressing 1,329 security vulnerabilities across its product landscape.¹ The massive update package contains fixes for critical infrastructure components, including Windows Server (811 flaws), Microsoft Office (220 flaws), SQL Server (104 flaws), SharePoint Server (43 flaws), and Developer Tools (78 flaws).² The release was highlighted by two zero-day vulnerabilities actively exploited in the wild, alongside the critical NemesIIS and IIS2Bleed flaws, bringing Microsoft's total security patches for 2026 past 6,600 CVEs.¹ ³
+Discovered by researcher Adam Kues, NemesIIS (CVSS 9.8) affects classic ASP.NET applications running on Windows IIS servers. The vulnerability allows an attacker to bypass authentication and execute code via a single, specially crafted HTTP request. Security telemetry indicates that threat actors are currently using automated tools to scan the internet for vulnerable endpoints, with over 2,200 hosts already confirmed as compromised.
 
 **Technical Details**
-- **Record Volume Distribution:** The December release covers vulnerabilities across kernel drivers, remote procedure calls (RPC), graphics subsystems, web server components, and database engines.²
-- **Active Exploitation Coverage:** Addressed actively exploited zero-days including Exchange Server OWA session hijacking (CVE-2026-145693) and classic ASP.NET RCE (CVE-2026-142748).¹ ³
-- **SQL Server Stability Fixes:** Included rollups resolving post-patch performance degrade bugs and stability issues caused by prior October/November Windows security updates on SQL Server installations.⁴
+- **Unauthenticated RCE:** The flaw resides in the request processing pipeline of the ASP.NET framework, where improper validation allows an attacker to inject malicious payloads that the server executes with the privileges of the IIS application pool.
+- **Rapid Weaponization:** Because the vulnerability requires no user interaction and targets a ubiquitous web server component, exploit scripts were developed and deployed by threat actors within 24 hours of the official Microsoft patch release.
 
 **Impact and Consequences**
-- **Unprecedented Remediation Overhead:** Security operations and IT patching teams face massive operational strain evaluating and deploying fixes for over 1,300 CVEs simultaneously.¹
-- **Critical Infrastructure Coverage:** Failure to update leaves servers exposed to zero-click RCEs, memory corruption bugs, and privilege escalation vulnerabilities across database and productivity stacks.²
-- **Interoperability Management:** High volume updates risk introducing operational side-effects (such as known printing or Bluetooth issues resolved in concurrent rollups).⁴
+- **Systemic Compromise:** Successful exploitation grants the attacker full control over the web server, enabling data exfiltration, lateral movement into the internal network, and the deployment of persistent backdoors.
+- **Operational Disruption:** Organizations are forced into emergency patching cycles, causing potential downtime and resource strain on security operations teams.
 
 **Recommended Actions**
 To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Prioritize deployment based on threat intelligence, patching active zero-days and CVSS 9.0+ remote execution flaws first.
-- **II. Identity & Access Management (Containment):** Re-verify service account permissions and domain controller update state to protect active authentication boundaries.
-- **III. Infrastructure Intelligence (Detection):** Audit endpoint patch compliance status through Microsoft Intune, WSUS, or Defender Vulnerability Management dashboards.
-- **IV. Operational Resilience:** Establish staged deployment rings to balance emergency threat mitigation against potential service disruption on critical workloads like SQL Server.
-- **V. Simulation & Testing:** Conduct automated regression testing across mission-critical line-of-business applications following patch application.
+- **I. Governance & Containment:** Immediately audit all internet-facing IIS servers and verify the application of the December 2026 security updates.
+- **II. Identity & Access Management:** Restrict the service account privileges of the IIS Application Pool to the absolute minimum required (Principle of Least Privilege).
+- **III. Infrastructure Intelligence:** Deploy WAF rules to inspect and block suspicious HTTP requests targeting the ASP.NET request pipeline.
+- **IV. Operational Resilience:** Isolate legacy ASP.NET applications in segmented VLANs to prevent lateral movement if a server is compromised.
+- **V. Simulation & Testing:** Conduct immediate vulnerability scanning to identify unpatched IIS instances across the enterprise.
 
 **Conclusion**
-The record December 2026 update underscores the increasing velocity and volume of vulnerability disclosures across legacy and modern platforms. Enterprise security teams must adopt automated vulnerability risk management to handle this patch scale.
+NemesIIS demonstrates the extreme velocity of modern exploitation, where critical vulnerabilities are weaponized almost immediately upon disclosure. Rapid patch deployment is the only effective defense against such high-severity, low-complexity RCE flaws.
 
 **Further Reading**
-- [CyberScoop: Microsoft December Patch Tuesday Covers 1,329 Vulnerabilities](https://cyberscoop.com/microsoft-december-2026-patch-tuesday-1329-vulnerabilities/)
-
-**Footnotes**
-¹ https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html
-² https://cyberscoop.com/microsoft-december-2026-patch-tuesday-1329-vulnerabilities/
-³ https://www.infosecurity-magazine.com/news/microsoft-ends-year-patches-1541/
-⁴ https://www.bleepingcomputer.com/news/microsoft/microsoft-resolves-sql-server-issues-caused-by-windows-updates/
+[1. https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html]
+[2. https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/]
 
 ---
 
-## Incident Title: Emperador Ransomware Abuses Microsoft-Signed "SystemKiller" Driver — Early December 2026
+## Incident Title: Microsoft Exchange Server Zero-Day (CVE-2026-145693) Under Active Attack — December 06, 2026
 
 **Incident Metadata:**
-- **Primary Category:** SUPPLY CHAIN
-- **Timeline:** Event: Early December 2026 | Disclosed: December 08, 2026
-- **Impacted Products:** Windows Driver Signature Enforcement (DSE), Windows OS, Microsoft Defender for Endpoint
+- **Primary Category:** EXCHANGE
+- **Timeline:** Event: December 06, 2026 | Disclosed: December 06, 2026
+- **Impacted Products:** Microsoft Exchange Server Subscription Edition (SE)
 - **Impacted Country:** Global
-- **List of Companies Impacted:** Enterprise networks targeted by Emperador ransomware
+- **List of Companies Impacted:** Unknown
 
-Cybersecurity researchers discovered that the Emperador ransomware group is deploying "SystemKiller," a custom security-disabling tool bearing a valid Microsoft digital signature, disclosed on December 08, 2026.¹
+Microsoft has confirmed active exploitation of a critical zero-day vulnerability in on-premises Microsoft Exchange Server. The flaw allows attackers to hijack Outlook Web Access (OWA) sessions, posing a significant risk to organizational email security.
 
 **Overview**
-Threat actors behind the emerging Emperador ransomware strain have been observed deploying a sophisticated BYOVD (Bring Your Own Vulnerable Driver) / signed-driver abuse tool called "SystemKiller." Disclosed on December 08, 2026, the utility is signed directly through Microsoft's developer portal signature process, allowing it to bypass Windows Driver Signature Enforcement (DSE). Once executed with administrative privileges, SystemKiller systematically terminates and disables security services and kernel filters from over 30 cybersecurity vendors, including Microsoft Defender, prior to launching file encryption.¹
+Tracked as CVE-2026-145693 (CVSS 9.3), this spoofing/RCE vulnerability affects the OWA interface. Attackers are sending specially crafted emails that, when opened by a user, execute malicious JavaScript within the victim's webmail session. This allows the attacker to read, send, or manipulate email communications without the user's knowledge.
 
 **Technical Details**
-- **Microsoft Hardware Dev Portal Abuse:** The threat actor obtained or forged developer credentials to submit a malicious kernel-mode driver module to Microsoft's Hardware Security Program, successfully obtaining a valid Microsoft WHQL digital signature.¹
-- **Kernel-Level Defense Evasion:** Because the driver is signed by Microsoft, Windows loads it without triggering integrity warnings. SystemKiller operates in Ring 0, allowing it to forcibly unhook endpoint detection agents and kill protected process structures (`PPL`).¹
-- **Pre-Encryption Neutralization:** SystemKiller enumerates processes, services, and filesystem minifilter drivers belonging to 30 AV/EDR vendors, forcibly unloading them before launching ransomware payloads.¹
+- **Session Hijacking:** The vulnerability exploits the way OWA handles specific email content, leading to a cross-site scripting (XSS) or session-hijacking scenario that bypasses standard security controls.
+- **Zero-Day Status:** At the time of reporting, no official patch was available, forcing organizations to rely on mitigation strategies to protect their mail infrastructure.
 
 **Impact and Consequences**
-- **Complete Endpoint Blindness:** Completely neutralizes native (Microsoft Defender) and third-party EDR/AV security controls on targeted Windows endpoints.¹
-- **Bypass of Trust Boundaries:** Weaponizes Microsoft's own code-signing trust chain against enterprise networks.
-- **Unchecked Ransomware Deployment:** Facilitates rapid, unhindered network-wide file encryption once security agents are disabled.¹
+- **Business Email Compromise (BEC):** The ability to read and send emails from a compromised account provides attackers with the perfect vector for financial fraud and internal phishing.
+- **Espionage:** The vulnerability is highly attractive to state-sponsored actors looking to gain persistent access to sensitive corporate or government communications.
 
 **Recommended Actions**
 To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Enable Vulnerable Driver Blocklist in Windows Defender Application Control (WDAC) and HVCI (Hypervisor-Protected Code Integrity).
-- **II. Identity & Access Management (Containment):** Restrict local administrative privileges to prevent malicious driver installation attempts.
-- **III. Infrastructure Intelligence (Detection):** Monitor event logs for new kernel driver registrations (`Event ID 7045`) and unusual service termination commands.
-- **IV. Operational Resilience:** Maintain out-of-band immutable backups that cannot be wiped or encrypted even if domain endpoints are compromised.
-- **V. Simulation & Testing:** Test EDR tamper-protection capabilities against authorized driver-loading emulation tools.
+- **I. Governance & Containment:** Disable OWA for external access if possible, or restrict access to known, trusted IP ranges via VPN/Conditional Access.
+- **II. Identity & Access Management:** Enforce strict Multi-Factor Authentication (MFA) for all Exchange users to limit the impact of session hijacking.
+- **III. Infrastructure Intelligence:** Monitor Exchange logs for anomalous OWA login patterns or suspicious script execution within email headers.
+- **IV. Operational Resilience:** Prepare for an emergency patch deployment as soon as Microsoft releases the fix.
+- **V. Simulation & Testing:** Conduct phishing awareness training specifically highlighting the risks of interacting with suspicious emails in OWA.
 
 **Conclusion**
-The SystemKiller campaign highlights the severe risk posed by compromised driver signing pipelines. Enforcing strict Driver Blocklists and HVCI is essential to neutralize signed kernel-mode threats.
+The exploitation of Exchange zero-days remains a top-tier threat to enterprise security. Organizations must prioritize the hardening of their on-premises mail infrastructure and move toward cloud-native solutions where security patching is managed by the provider.
 
 **Further Reading**
-- [BleepingComputer: Emperador Ransomware Uses SystemKiller Tool](https://www.bleepingcomputer.com/news/security/emperador-ransomware-uses-new-systemkiller-tool-to-disable-security/)
-
-**Footnotes**
-¹ https://www.bleepingcomputer.com/news/security/emperador-ransomware-uses-new-systemkiller-tool-to-disable-security/
+[1. https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day/]
+[2. https://www.infosecurity-magazine.com/news/microsoft-exchange-server/]
 
 ---
 
-## Incident Title: ClickFix Campaign Abuses AI Coding Agents and Browser Extensions to Target Enterprise Endpoints — December 08, 2026
+## Incident Title: ClickFix Campaign Abuses AI Coding Agents to Steal Data — December 08, 2026
 
 **Incident Metadata:**
-- **Primary Category:** M365
-- **Timeline:** Event: Early December 2026 | Disclosed: December 08, 2026
-- **Impacted Products:** Microsoft Edge, Microsoft 365, PowerShell, AI Coding Agents
+- **Primary Category:** COPILOT
+- **Timeline:** Event: December 08, 2026 | Disclosed: December 08, 2026
+- **Impacted Products:** Windows, AI Coding Agents, PowerShell
 - **Impacted Country:** Global
-- **List of Companies Impacted:** Cryptocurrency organizations, enterprise users, financial institutions
+- **List of Companies Impacted:** Unknown
 
-Microsoft Threat Intelligence exposed an advanced ClickFix social engineering campaign that leverages malicious browser extensions and abuses legitimate AI coding agents to steal sensitive data, published December 08, 2026.¹
+Microsoft Threat Intelligence has identified a sophisticated "ClickFix" campaign that leverages fake CAPTCHAs and legitimate AI coding agents to trick users into executing malicious PowerShell commands, leading to data theft.
 
 **Overview**
-On December 08, 2026, Microsoft Threat Intelligence published details regarding a novel ClickFix campaign targeting cryptocurrency and corporate users.¹ The attack combines social engineering prompts (fake error dialogs prompting victims to copy-paste PowerShell code) with malicious browser extensions. Crucially, the threat actors abuse legitimate local AI coding assistant tools installed on victim machines to automatically parse, execute, and exfiltrate credential and wallet data, avoiding standard behavioral detection mechanisms.¹
+The campaign targets cryptocurrency users by presenting a fake CAPTCHA that instructs the user to copy and paste a command into the Windows Run dialog. This command triggers the download of a malicious installer that deploys a browser extension and abuses an AI coding agent to exfiltrate sensitive data from the user's machine.
 
 **Technical Details**
-- **ClickFix Social Engineering Pattern:** Victims encounter compromised or malicious websites displaying a fake browser error message instructing them to press `Win + R` or open Windows Terminal and execute a copied script block.¹
-- **PowerShell Payload Delivery:** The pasted command runs a background PowerShell script that installs a persistence mechanism and sideloads a rogue web browser extension.¹
-- **AI Coding Agent Exploitation:** The campaign interacts with locally running AI coding agents (such as developer assistants integrated into local environments) via local API endpoints. The script feeds instructions to the AI agent to search local directories for secrets, keys, and session tokens, leveraging the agent's trusted execution status.¹
+- **Social Engineering:** The use of a "fake CAPTCHA" is a clever social engineering tactic that exploits the user's desire to "fix" a perceived technical error.
+- **Living-off-the-Land (LotL):** The attack uses native Windows utilities like PowerShell to download and execute the malicious payload, bypassing traditional signature-based antivirus detection.
 
 **Impact and Consequences**
-- **Data & Credential Theft:** Exfiltration of web credentials, API tokens, local file secrets, and cryptocurrency wallet keys.¹
-- **Bypass of Traditional Security Tools:** Utilizing trusted AI coding agents to perform local search and exfiltration tasks bypasses conventional heuristic file scanners.¹
-- **Risks to Developer Subnets:** Highly dangerous for software engineering teams and organizations where AI coding assistants operate with high privileges on workstations.¹
+- **Credential Theft:** The malicious browser extension is designed to steal session tokens and cryptocurrency wallet keys.
+- **AI Agent Abuse:** By manipulating the AI coding agent, attackers can automate the exfiltration process, making the stolen data more structured and easier to monetize.
 
 **Recommended Actions**
 To mitigate the risks exposed by this incident:
-- **I. Governance & Containment (Prevention):** Implement Attack Surface Reduction (ASR) rules in Microsoft Defender to block PowerShell from launching child processes initiated by web browsers or clipboards.
-- **II. Identity & Access Management (Containment):** Enforce strict extension installation policies in Microsoft Edge via Group Policy or Intune Administrative Templates.
-- **III. Infrastructure Intelligence (Detection):** Create detection queries in Microsoft Defender for Endpoint monitoring unusual localhost API calls targeting AI coding tool ports.
-- **IV. Operational Resilience:** Conduct user awareness training focusing on the risks of copying and pasting command strings into Windows Run or Terminal prompts.
-- **V. Simulation & Testing:** Emulate ClickFix vectors in controlled phishing simulations to measure user response and technical containment.
+- **I. Governance & Containment:** Implement strict AppLocker or Windows Defender Application Control (WDAC) policies to prevent unauthorized PowerShell execution.
+- **II. Identity & Access Management:** Restrict the ability of users to install browser extensions via Group Policy or Intune.
+- **III. Infrastructure Intelligence:** Monitor for suspicious PowerShell command-line arguments, particularly those involving `Invoke-WebRequest` or `IEX`.
+- **IV. Operational Resilience:** Educate users on the dangers of pasting commands from untrusted websites into system dialogs.
+- **V. Simulation & Testing:** Perform red-team exercises simulating "ClickFix" style social engineering to test user awareness and endpoint detection capabilities.
 
 **Conclusion**
-As enterprise adoption of AI coding assistants grows, threat actors are pivoting to abuse their local capabilities. Strict endpoint containment and user awareness are critical to stopping ClickFix attack chains.
+This incident highlights the evolving threat landscape where attackers combine traditional social engineering with modern AI tools to bypass security controls. User awareness remains the primary defense against these "human-in-the-loop" attacks.
 
 **Further Reading**
-- [Microsoft Security Blog: ClickFix Campaign Targets Crypto Users with AI Coding Agent](https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/)
-
-**Footnotes**
-¹ https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/
+[1. https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/]
+[2. https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html]
